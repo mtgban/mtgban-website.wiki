@@ -10,6 +10,7 @@ There is a metadata `meta` section, containing the `date` of the API request and
 * For each card object, there is a dictionary of store objects, keys are encoded as STRING.
 * For each store object, there three optional keys, `regular`, `foil`, and `etched` STRING.
   * The presence of these keys depends on the card properties and on the id output requested
+  * At the same level, the `cond` field will indicate the condition of the price reported
 * For each price object, there is a price value in FLOAT64.
   * This value represent the highest available price on the platform.
   * (optional) The store object may contain additional keys, namely `qty`, `qty_foil`, and `qty_etched` STRING.
@@ -34,7 +35,8 @@ The price values are in USD.
     "retail": {
         "STRING": {
             "STRING": {
-                "regular": 0.0
+                "regular": 0.0,
+                "cond": "NM"
             },
             "STRING": {
                 "regular": 0.0,
@@ -187,6 +189,7 @@ Each user is granted a maximum of 10 requests per second.
 ### 2024-05-01
 
  * The `quantities` dictionary is available
+ * The generic `cond` field is available
  * Per-condition pricing requirements are relaxed
  * New endpoint to retrieve available set codes
 
