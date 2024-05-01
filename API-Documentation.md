@@ -157,7 +157,8 @@ Example:
 ## CSV Output
 
 It is possible to change the output of the API from JSON to CSV - simply replace `.json` with `.csv` in the examples above.
-Note that this feature is not available when making a full snapshot request.
+Note however that the output is meant to be human-readable, and not machine usable, and some features too complex to represent will be absent from the export.
+Also note that this feature is not available when making a full snapshot request.
 
 ## Authentication
 
