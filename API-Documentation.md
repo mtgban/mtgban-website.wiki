@@ -48,6 +48,9 @@ The price values are in USD.
                 "regular": 0.0,
                 "conditions": {
                      "NM": 0.0
+                },
+                "quantities": {
+                     "NM": 0
                 }
             },
         }
@@ -79,28 +82,47 @@ This is done by setting the `id` query parameters to one of the following option
 
 It is possible to request quantities to be embedded in the response: set `qty` to `true`.
 The returned value corresponds to the entire inventory available across conditions (if retail) or the amount requested for purchase. 
-Only a few stores export this kind of information.
+Note that only a few stores export this kind of information, and buylists will typically only provide the NM price.
+
+It `conds` is also set, it is possible to export the `quantities` with per condition quantities, under a single edition, single vendor, or set of cards modes. 
 
 ### Single vendor details
 
 It is possible to request detailed information of a single vendor: set `vendor` to the desired vendor tag.
-The response will contain an additional dictionary with per conditions prices always.
+The response will contain an additional dictionary (`conditions`) with per condition prices always.
 
 ### Single card details
 
-When requesting single card prices, it is possible to obtain the a detailed dictionary of per-condition prices. Set the `conds` query parameter to `true`.
+When requesting single card prices, it is possible to obtain the a detailed dictionary of per-condition prices.
+Set the `conds` query parameter to `true`.
 
 ## Endpoints
 
 ### Edition snapshot
 
-You can select a subset of the data, filtering a single edition only. We follow [Scryfall](https://scryfall.com/sets) naming convention as a reference.
+You can select a subset of the data, filtering a single edition only. We follow [Scryfall](https://scryfall.com/sets) naming convention as a reference. You can also query the `sets` endpoint and retrieve the list of set codes currently supported.
 
 * https://www.mtgban.com/api/mtgban/retail/ZEN.json
 * https://www.mtgban.com/api/mtgban/buylist/10E.json
 * https://www.mtgban.com/api/mtgban/all/AER.json
 
 This mode supports JSON by default, but also CSV by replacing the extension, such as https://www.mtgban.com/api/mtgban/buylist/10E.csv.
+
+### The sets endpoint
+
+* https://www.mtgban.com/api/mtgban/sets.json
+
+```json
+[
+  "10E",
+  "2ED",
+  "2X2"
+]
+```
+
+By querying this endpoint, you will retrieve an array of strings listing all the supported edition, that can be subsequently queried with the syntax above. This endpoints supports a `filter` query parameter accepting `sealed` or `singles` to only retrieve the set codes containing sealed and singles data respectively.
+
+This mode supports JSON by default, but also CSV by replacing the extension.
 
 ### Single card price
 
@@ -160,6 +182,12 @@ Each user is granted a maximum of 10 requests per second.
 
 
 ## Changelog
+
+### 2024-05-01
+
+ * The `quantities` dictionary is available
+ * Per-condition pricing requirements are relaxed
+ * New endpoint to retrieve available set codes
 
 ### 2022-08-10
 
