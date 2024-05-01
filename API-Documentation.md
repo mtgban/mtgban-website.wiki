@@ -10,9 +10,9 @@ There is a metadata `meta` section, containing the `date` of the API request and
 * For each card object, there is a dictionary of store objects, keys are encoded as STRING.
 * For each store object, there three optional keys, `regular`, `foil`, and `etched` STRING.
   * The presence of these keys depends on the card properties and on the id output requested
-  * At the same level, the `cond` field will indicate the condition of the price reported
 * For each price object, there is a price value in FLOAT64.
   * This value represent the highest available price on the platform.
+  * The condition of the price is represented by the `cond`
   * (optional) The store object may contain additional keys, namely `qty`, `qty_foil`, and `qty_etched` STRING.
     * Each qty object is a quantity value in INT.
     * This value is tied to the highest available price reported.
@@ -110,6 +110,14 @@ You can select a subset of the data, filtering a single edition only. We follow 
 
 This mode supports JSON by default, but also CSV by replacing the extension, such as https://www.mtgban.com/api/mtgban/buylist/10E.csv.
 
+### Sealed products
+
+The sealed endpoint operates essentially in the same way as above, except that both retail and buylist results are provided in a single call.
+
+* https://www.mtgban.com/api/mtgban/sealed/ROE.json
+
+This mode supports JSON by default, but also CSV by replacing the extension.
+
 ### The sets endpoint
 
 * https://www.mtgban.com/api/mtgban/sets.json
@@ -192,6 +200,10 @@ Each user is granted a maximum of 10 requests per second.
  * The generic `cond` field is available
  * Per-condition pricing requirements are relaxed
  * New endpoint to retrieve available set codes
+
+### 2024-04-10
+
+ * The API supports reporting sealed prices
 
 ### 2022-08-10
 
