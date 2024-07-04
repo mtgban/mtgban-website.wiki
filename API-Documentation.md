@@ -8,6 +8,7 @@ There is a metadata `meta` section, containing the `date` of the API request and
 
 * For `retail` and `buylist` entries, there is a dictionary of card objects, keys are encoded as STRING.
 * For each card object, there is a dictionary of store objects, keys are encoded as STRING.
+  * To know which keys are support, you may query the `/stores.json` endpoint.
 * For each store object, there three optional keys, `regular`, `foil`, and `etched` STRING.
   * The presence of these keys depends on the card properties and on the id output requested
 * For each price object, there is a price value in FLOAT64.
@@ -134,6 +135,22 @@ By querying this endpoint, you will retrieve an array of strings listing all the
 
 This mode supports JSON by default, but also CSV by replacing the extension.
 
+### The stores endpoint
+
+* https://www.mtgban.com/api/mtgban/stores.json
+
+```json
+[
+  "CK",
+  "TCG Direct",
+  "SCG"
+]
+```
+
+This endpoint lists all the available keys you can use to parse the stores data. It supports a `filter` query parameter accepting `sealed` or `singles` to only retrieve the stores containing sealed and singles data respectively.
+
+This mode supports JSON by default, but also CSV by replacing the extension.
+
 ### Single card price
 
 You can select a single card too. Both `foil` and `regular` prices will be provided.
@@ -193,6 +210,10 @@ Each user is granted a maximum of 10 requests per second.
 
 
 ## Changelog
+
+### 2024-07-04
+
+* New endpoint to retrieve available store keys
 
 ### 2024-05-01
 
