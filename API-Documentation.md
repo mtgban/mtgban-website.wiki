@@ -142,12 +142,14 @@ This mode supports JSON by default, but also CSV by replacing the extension.
 ```json
 [
   "CK",
-  "TCG Direct",
+  "TCGDirect",
   "SCG"
 ]
 ```
 
-This endpoint lists all the available keys you can use to parse the stores data. It supports a `filter` query parameter accepting `sealed` or `singles` to only retrieve the stores containing sealed and singles data respectively.
+This endpoint lists all the available tags you can use to parse the stores data. It supports a `filter` query parameter accepting `sealed` or `singles` to only retrieve the stores containing sealed and singles data respectively.
+
+By default, for compatibility reasons, some scrapers return their name, while some other their tag. It's possible to force and set a particular variant with the `tag` query parameter: `names` will always return full names, `tags` will always return tags.
 
 This mode supports JSON by default, but also CSV by replacing the extension.
 
@@ -210,6 +212,11 @@ Each user is granted a maximum of 10 requests per second.
 
 
 ## Changelog
+
+### 2024-09-03
+
+* You can set store name display style with `tag` query parameter.
+* Sealed and Index scrapers do not initialize the condition field to a constant "NM"
 
 ### 2024-07-04
 
