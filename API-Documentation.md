@@ -149,7 +149,7 @@ This mode supports JSON by default, but also CSV by replacing the extension.
 
 This endpoint lists all the available tags you can use to parse the stores data. It supports a `filter` query parameter accepting `sealed` or `singles` to only retrieve the stores containing sealed and singles data respectively.
 
-By default, for compatibility reasons, some scrapers return their name, while some other their tag. It's possible to force and set a particular variant with the `tag` query parameter: `names` will always return full names, `tags` will always return tags.
+By default, the store tags will be displayed, same format as you'd find in a default API call, but also the full names are available, by setting the `tag` query parameter to `names`. In both cases, the order will be the same.
 
 This mode supports JSON by default, but also CSV by replacing the extension.
 
@@ -212,6 +212,11 @@ Each user is granted a maximum of 10 requests per second.
 
 
 ## Changelog
+
+### 2024-08-25
+
+* Added option to retrieve store names
+* Removed compatibility layer for store names, now tags are provided by default
 
 ### 2024-09-03
 
