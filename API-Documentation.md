@@ -213,7 +213,7 @@ Each user is granted a maximum of 10 requests per second.
 
 ## Changelog
 
-### 2024-08-25
+### 2025-08-25
 
 * Added option to retrieve store names
 * Removed compatibility layer for store names, now tags are provided by default
