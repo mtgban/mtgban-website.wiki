@@ -1,0 +1,136 @@
+# Porting from v1 to v2
+
+Version 2 of the BAN Price API serves the same data as version 1, keyed differently: by finish first, then by store, with every grade a store prices as an entry of its own. This page maps each version 1 field to its version 2 equivalent. [API Documentation](API-Documentation) describes both formats in full.
+
+## URLs
+
+Only the prefix changes. Paths, set codes, card ids and query options stay the same.
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Gateway, with an API key | `https://api.mtgban.com/v1/{game}/mtgban/...` | `https://api.mtgban.com/v2/{game}/mtgban/...` |
+| Game site, with `sig` | `https://www.mtgban.com/api/mtgban/...` | `https://www.mtgban.com/api/v2/...` |
+
+For example, `retail/ZEN.json?id=tcg` becomes `https://api.mtgban.com/v2/magic/mtgban/retail/ZEN.json?id=tcg`.
+
+What stays the same:
+
+* `sets.json`, `stores.json`, every price endpoint, and the `id`, `vendor`, `finish`, `tag` and `filter` options.
+* CSV output: `.csv` under version 2 returns the version 1 CSV.
+* `error`, `meta.date` and `meta.base_url`, and the store redirect (`base_url` + store tag + card id).
+
+What changes:
+
+* `meta.version` is `"2"`.
+* `qty` and `conds` are not options any more: version 2 always returns every grade and every quantity a store reports. Drop them from your requests.
+* Search (`search/...`) has no version 2. Keep using version 1 for it.
+
+## Response shape
+
+A version 1 store object holds one field per finish:
+
+```json
+"retail": {
+    "<card id>": {
+        "CK": {
+            "regular": 12.99, "foil": 39.99, "cond": "NM",
+            "qty": 8, "qty_foil": 1,
+            "conditions": { "NM": 12.99, "SP": 10.50, "NM_foil": 39.99 },
+            "quantities": { "NM": 6, "SP": 2, "NM_foil": 1 }
+        }
+    }
+}
+```
+
+Version 2 moves the finish above the store and lists one entry per grade, best grade first:
+
+```json
+"retail": {
+    "<card id>": {
+        "nonfoil": {
+            "CK": [
+                { "grade": "NM", "price": 12.99, "qty": 6 },
+                { "grade": "SP", "price": 10.50, "qty": 2 }
+            ]
+        },
+        "foil": {
+            "CK": [
+                { "grade": "NM", "price": 39.99, "qty": 1 }
+            ]
+        }
+    }
+}
+```
+
+## Field by field
+
+`list` below is `retail[id][finish][store]` (or `buylist[...]`), and `list[0]` is its first entry.
+
+| Version 1 | Version 2 |
+|---|---|
+| `[id][store].regular` | `[id]["nonfoil"][store][0].price` |
+| `[id][store].foil` | `[id]["foil"][store][0].price` |
+| `[id][store].etched` | `[id]["etched"][store][0].price` |
+| `[id][store].sealed` | `[id]["sealed"][store][0].price` |
+| `cond` | `list[0].grade` |
+| `qty`, `qty_foil`, `qty_etched`, `qty_sealed` | the sum of `qty` over the finish's `list` |
+| `conditions["SP"]`, `conditions["SP_foil"]` | `price` of the entry whose `grade` is `"SP"`, under `nonfoil` or `foil` |
+| `quantities["SP"]`, `quantities["SP_foil"]` | `qty` of the same entry |
+| (none) | `available`: every copy of the grade on sale at any price, where it is counted |
+
+An index price (TCGLow, Cardmarket trends and the like) is a one-entry list with no `grade`, such as `[{ "price": 11.25 }]`, as a sealed product's is.
+
+## Differences to watch for
+
+**Absent means unknown, not zero.** A missing `qty` or `available` means the store does not say. On a buylist, a missing `qty` means no limit.
+
+**Each grade's price is the best one.** In version 1, `conditions` held the last listing seen at each grade, which could be a store's most expensive copy of that grade, and `quantities` held that listing's count only. In version 2 each grade has the best price there (the lowest for retail, the highest offer for buylist) and the copies of every listing at it added up. Per-grade numbers can therefore move when you switch. For an id that covers one printing, the headline price, `list[0].price`, matches version 1's.
+
+**Ids that group printings no longer overwrite.** With `id=tcg`, `id=mkm` or `id=name`, one id can cover several printings. Version 1 kept only the last printing's price for each finish; version 2 keeps the best price and sums the quantities of all of them.
+
+**A game's own finishes have their own keys.** Version 1 only has `regular`, `foil` and `etched`, so other games' finishes, such as `holofoil`, `reverseholofoil` or `coldfoil`, were filed under `foil` or `regular`. Version 2 keys them by their own name, so iterate over the finishes a card has rather than looking up `"foil"` alone.
+
+**`qty` and `available` are different counts.** `qty` is the copies a store's own listings at that grade hold. `available` is every copy of the grade on sale there at any price, where something counts it: TCGplayer's listed copies, TCGplayer Direct's own stock, and the copies some stores report beside their price. TCGplayer Direct's stock, which version 1 used to report as `qty`, is `available` in version 2. A store can carry one, both or neither.
+
+**Responses are larger.** Every grade of every store is always included, where version 1 never put per-grade data in a full snapshot of several stores. Prefer edition or single-card requests over full snapshots.
+
+## A version 1 view of a version 2 response
+
+If your code reads version 1 objects, this Python function rebuilds them from a version 2 section (`response["retail"]` or `response["buylist"]`), so you can switch the URL first and port the rest later. Finishes version 1 has no field for are left out, and `available` has no version 1 equivalent.
+
+```python
+V1_FIELDS = {"nonfoil": "regular", "foil": "foil", "etched": "etched", "sealed": "sealed"}
+V1_SUFFIX = {"nonfoil": "", "foil": "_foil", "etched": "_etched", "sealed": ""}
+V1_QTY = {"nonfoil": "qty", "foil": "qty_foil", "etched": "qty_etched", "sealed": "qty_sealed"}
+
+def v1_view(section):
+    out = {}
+    for card_id, finishes in section.items():
+        for finish, stores in finishes.items():
+            field = V1_FIELDS.get(finish)
+            if field is None:
+                continue
+            for store, grades in stores.items():
+                obj = out.setdefault(card_id, {}).setdefault(store, {})
+                obj[field] = grades[0]["price"]
+                if "grade" in grades[0]:
+                    obj["cond"] = grades[0]["grade"]
+                qty = sum(g.get("qty", 0) for g in grades)
+                if qty:
+                    obj[V1_QTY[finish]] = qty
+                for g in grades:
+                    if "grade" not in g:
+                        continue
+                    tag = g["grade"] + V1_SUFFIX[finish]
+                    obj.setdefault("conditions", {})[tag] = g["price"]
+                    if "qty" in g:
+                        obj.setdefault("quantities", {})[tag] = g["qty"]
+    return out
+```
+
+For example, the best nonfoil price at each store for one card:
+
+```python
+for store, grades in response["retail"][card_id].get("nonfoil", {}).items():
+    print(store, grades[0]["price"], grades[0].get("grade", "index"))
+```

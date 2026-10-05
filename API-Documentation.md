@@ -237,6 +237,8 @@ Example:
 
 Every endpoint above is also served under `/api/v2/` with the version 2 data format, such as https://www.mtgban.com/api/v2/retail/ZEN.json. Its CSV output is the same as version 1's.
 
+[Porting from v1 to v2](Porting-from-v1-to-v2) maps every version 1 field to its version 2 equivalent.
+
 ## CSV Output
 
 It is possible to change the output of the API from JSON to CSV - simply replace `.json` with `.csv` in the examples above.
