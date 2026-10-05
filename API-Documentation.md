@@ -1,5 +1,9 @@
 # BAN Price API
 
+API keys and the gateway at `https://api.mtgban.com/` are documented in the site guide's [API tab](https://www.mtgban.com/guide#api-getting-started), with an OpenAPI specification for each version. This page covers the same API on the game sites directly, with a `sig` signature.
+
+There are two versions. Version 1 is under `/api/mtgban/` and version 2 under `/api/v2/`; they take the same endpoints and options except where noted below.
+
 ## Data format
 
 API responses are transmitted using JSON encoding, compressed using GZIP. Data uses the concept of unsorted dictionaries to represent a key:value pair.
@@ -12,7 +16,7 @@ There is a metadata `meta` section, containing the `date` of the API request and
 * For each store object, there three optional keys, `regular`, `foil`, and `etched` STRING.
   * The presence of these keys depends on the card properties and on the id output requested
 * For each price object, there is a price value in FLOAT64.
-  * This value represent the highest available price on the platform.
+  * This value represents the best available price on the platform: the lowest for retail, the highest for buylist.
   * The condition of the price is represented by the `cond`
   * (optional) The store object may contain additional keys, namely `qty`, `qty_foil`, and `qty_etched` STRING.
     * Each qty object is a quantity value in INT.
@@ -62,6 +66,50 @@ The price values are in USD.
 }
 ```
 
+## Data format, version 2
+
+Version 2 keys each card object by finish, then by store tag, and lists that store's prices one per grade, best grade first, so the first entry is the store's best price for that finish.
+
+* The finish is the one the card is sold in: `nonfoil`, `foil`, `etched`, a game's own such as `coldfoil` or `reverseholofoil`, or `sealed` for a sealed product.
+* Each entry has a `price` in FLOAT64: the store's best price at that grade, the lowest for retail and the highest offer for buylist.
+* `grade` is `NM`, `SP`, `MP`, `HP` or `PO`, and absent for an index price (such as TCGLow) and for sealed products.
+* `qty` (INT) is the copies the store's own listings at that grade hold, or on a buylist the copies the store buys.
+* `available` (INT) is every copy of that grade on sale at the store at any price, where it is counted: TCGplayer's listed copies and TCGplayer Direct's own stock, from a daily scrape, and the copies some stores report beside their price.
+* A missing `qty` or `available` means the store does not say, never zero; a missing `qty` on a buylist means no limit.
+* With an id that groups several printings, such as `tcg` or `mkm`, a grade holds the best price and the summed quantities of all of them.
+
+```json
+{
+    "meta": {
+        "date": "STRING",
+        "version": "2",
+        "base_url": "STRING"
+    },
+    "retail": {
+        "STRING": {
+            "nonfoil": {
+                "STRING": [
+                    { "grade": "NM", "price": 0.0, "qty": 0 },
+                    { "grade": "SP", "price": 0.0, "qty": 0 }
+                ],
+                "STRING": [
+                    { "grade": "NM", "price": 0.0, "available": 0 }
+                ],
+                "STRING": [
+                    { "price": 0.0 }
+                ]
+            },
+            "foil": {
+                "STRING": [
+                    { "grade": "NM", "price": 0.0, "qty": 0 }
+                ]
+            }
+        }
+    },
+    "buylist": {}
+}
+```
+
 ## Options
 
 ### Change output ID
@@ -80,6 +128,8 @@ This is done by setting the `id` query parameters to one of the following option
 | `mtgban`*  | Use MTGBAN UUID           |
 
 * = Note that these values separate foil and regular prices under two different ids.
+
+Version 2 takes every option below except `qty` and `conds`: its responses always carry every grade and every quantity a store reports.
 
 ### Quantities details
 
@@ -183,6 +233,10 @@ Example:
 
 > https://www.mtgban.com/go/CK/7da23b15-dfb8-4267-9b33-d7a4c035c434
 
+## Version 2
+
+Every endpoint above is also served under `/api/v2/` with the version 2 data format, such as https://www.mtgban.com/api/v2/retail/ZEN.json. Its CSV output is the same as version 1's.
+
 ## CSV Output
 
 It is possible to change the output of the API from JSON to CSV - simply replace `.json` with `.csv` in the examples above.
@@ -212,6 +266,11 @@ Each user is granted a maximum of 10 requests per second.
 
 
 ## Changelog
+
+### 2026-10-06
+
+* Version 2 under `/api/v2/`: prices by finish and by grade, with `qty` and `available`
+* Version 1 `qty` no longer carries TCGplayer Direct's stock; version 2 reports it as `available`
 
 ### 2025-08-25
 
