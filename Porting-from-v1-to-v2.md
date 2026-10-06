@@ -8,10 +8,10 @@ Only the prefix changes. Paths, set codes and card ids stay the same, and so do 
 
 | | Version 1 | Version 2 |
 |---|---|---|
-| Gateway, with an API key | `https://api.mtgban.com/v1/{game}/mtgban/...` | `https://api.mtgban.com/v2/{game}/mtgban/...` |
+| Gateway, with an API key | `https://api.mtgban.com/v1/{game}/...` | `https://api.mtgban.com/v2/{game}/...` |
 | Game site, with `sig` | `https://www.mtgban.com/api/mtgban/...` | `https://www.mtgban.com/api/v2/...` |
 
-For example, `retail/ZEN.json?id=tcg` becomes `https://api.mtgban.com/v2/magic/mtgban/retail/ZEN.json?id=tcg`.
+For example, `retail/ZEN.json?id=tcg` becomes `https://api.mtgban.com/v2/magic/retail/ZEN.json?id=tcg`.
 
 What stays the same:
 
