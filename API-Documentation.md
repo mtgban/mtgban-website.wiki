@@ -68,15 +68,15 @@ The price values are in USD.
 
 ## Data format, version 2
 
-Version 2 keys each card object by finish, then by store tag, and lists that store's prices one per grade, best grade first, so the first entry is the store's best price for that finish.
+Version 2 keys each card object by finish, then by store tag, and lists that store's prices one per condition, best condition first, so the first entry is the store's best price for that finish.
 
 * The finish is the one the card is sold in: `nonfoil`, `foil`, `etched`, a game's own such as `coldfoil` or `reverseholofoil`, or `sealed` for a sealed product.
-* Each entry has a `price` in FLOAT64: the store's best price at that grade, the lowest for retail and the highest offer for buylist.
-* `grade` is `NM`, `SP`, `MP`, `HP` or `PO`, and absent for an index price (such as TCGLow) and for sealed products.
-* `qty` (INT) is the copies the store's own listings at that grade hold, or on a buylist the copies the store buys.
-* `available` (INT) is every copy of that grade on sale at the store at any price, where it is counted: TCGplayer's listed copies and TCGplayer Direct's own stock, from a daily scrape, and the copies some stores report beside their price.
+* Each entry has a `price` in FLOAT64: the store's best price in that condition, the lowest for retail and the highest offer for buylist.
+* `condition` is `NM`, `SP`, `MP`, `HP` or `PO`, and absent for an index price (such as TCGLow) and for sealed products.
+* `qty` (INT) is the copies the store's own listings in that condition hold, or on a buylist the copies the store buys.
+* `available` (INT) is every copy in that condition on sale at the store at any price, where it is counted: TCGplayer's listed copies and TCGplayer Direct's own stock, from a daily scrape, and the copies some stores report beside their price.
 * A missing `qty` or `available` means the store does not say, never zero; a missing `qty` on a buylist means no limit.
-* With an id that groups several printings, such as `tcg` or `mkm`, a grade holds the best price and the summed quantities of all of them.
+* With an id that groups several printings, such as `tcg` or `mkm`, a condition holds the best price and the summed quantities of all of them.
 
 ```json
 {
@@ -89,11 +89,11 @@ Version 2 keys each card object by finish, then by store tag, and lists that sto
         "STRING": {
             "nonfoil": {
                 "STRING": [
-                    { "grade": "NM", "price": 0.0, "qty": 0 },
-                    { "grade": "SP", "price": 0.0, "qty": 0 }
+                    { "condition": "NM", "price": 0.0, "qty": 0 },
+                    { "condition": "SP", "price": 0.0, "qty": 0 }
                 ],
                 "STRING": [
-                    { "grade": "NM", "price": 0.0, "available": 0 }
+                    { "condition": "NM", "price": 0.0, "available": 0 }
                 ],
                 "STRING": [
                     { "price": 0.0 }
@@ -101,7 +101,7 @@ Version 2 keys each card object by finish, then by store tag, and lists that sto
             },
             "foil": {
                 "STRING": [
-                    { "grade": "NM", "price": 0.0, "qty": 0 }
+                    { "condition": "NM", "price": 0.0, "qty": 0 }
                 ]
             }
         }
@@ -129,7 +129,7 @@ This is done by setting the `id` query parameters to one of the following option
 
 * = Note that these values separate foil and regular prices under two different ids.
 
-Version 2 takes every option below except `qty`, `conds` and `tag`: its responses always carry every grade and every quantity a store reports, and key prices by store tag, which its `stores.json` maps to each store's name. An `id` value outside the table above (or `name`) is an error in version 2, where version 1 falls back to the MTGBAN UUID.
+Version 2 takes every option below except `qty`, `conds` and `tag`: its responses always carry every condition and every quantity a store reports, and key prices by store tag, which its `stores.json` maps to each store's name. An `id` value outside the table above (or `name`) is an error in version 2, where version 1 falls back to the MTGBAN UUID.
 
 ### Quantities details
 
@@ -252,7 +252,7 @@ Version 2's stores endpoint, https://www.mtgban.com/api/v2/stores.json, describe
 ```
 
 * `shorthand` is the store's key in price lists, and `name` its display name.
-* `index` marks a store whose prices index a market, which carry no `grade`; `quantities` a store whose prices carry `qty`.
+* `index` marks a store whose prices index a market, which carry no `condition`; `quantities` a store whose prices carry `qty`.
 * `credit_multiplier` is what a vendor's store credit is worth against its cash price, 1.3 for 30% more; `updated` is when the store's prices were collected.
 * Only the stores you can read are listed, and `filter` narrows them as in version 1.
 
@@ -302,7 +302,7 @@ Each user is granted a maximum of 10 requests per second.
 
 ### 2026-10-06
 
-* Version 2 under `/api/v2/`: prices by finish and by grade, with `qty` and `available`
+* Version 2 under `/api/v2/`: prices by finish and by condition, with `qty` and `available`
 * Version 1 `qty` no longer carries TCGplayer Direct's stock; version 2 reports it as `available`
 * Version 2's `stores.json` describes each store, and `finishes.json` lists the finishes prices are keyed by
 * Version 2 takes no `tag`: prices are keyed by store tag
