@@ -129,7 +129,7 @@ This is done by setting the `id` query parameters to one of the following option
 
 * = Note that these values separate foil and regular prices under two different ids.
 
-Version 2 takes every option below except `qty`, `conds` and `tag`: its responses always carry every grade and every quantity a store reports, and key prices by store tag, which its `stores.json` maps to each store's name.
+Version 2 takes every option below except `qty`, `conds` and `tag`: its responses always carry every grade and every quantity a store reports, and key prices by store tag, which its `stores.json` maps to each store's name. An `id` value outside the table above (or `name`) is an error in version 2, where version 1 falls back to the MTGBAN UUID.
 
 ### Quantities details
 

@@ -26,6 +26,7 @@ What changes:
 * `tag` is not an option any more: prices are always keyed by store tag (`CK`, `TCGLow`). If you used `tag=names`, look each tag's name up in `stores.json`.
 * `stores.json` returns objects instead of an array of tags: `{"sellers": [...], "vendors": [...]}`, each store with its `shorthand` (the key in price lists), `name`, `country`, and whether it is `sealed`, an `index` (its prices carry no grade) or carries `qty`, a vendor's `credit_multiplier`, and when its prices were `updated`. The tags are the `shorthand` fields.
 * `finishes.json` is new: the finish keys the game's prices use, each with a `label` and a `count`.
+* An `id` value version 2 does not know is an error. Version 1 answers it with MTGBAN ids, so a misspelt `id` that went unnoticed there now fails.
 * Search (`search/...`) has no version 2. Keep using version 1 for it.
 
 ## Response shape
