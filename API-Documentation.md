@@ -129,6 +129,8 @@ This is done by setting the `id` query parameters to one of the following option
 
 * = Note that these values separate foil and regular prices under two different ids.
 
+With `mkm`, version 1 uses the Cardmarket id our card database holds, which only Magic and Lorcana cards reliably have; a card without one is left out of the response. Version 2 uses the product Cardmarket prices the card under, and the database's id only where Cardmarket does not price it, so it covers every game Cardmarket sells.
+
 Version 2 takes every option below except `qty`, `conds` and `tag`: its responses always carry every condition and every quantity a store reports, and key prices by store tag, which its `stores.json` maps to each store's name. An `id` value outside the table above (or `name`) is an error in version 2, where version 1 falls back to the MTGBAN UUID.
 
 ### Quantities details
