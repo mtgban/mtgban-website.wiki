@@ -88,6 +88,8 @@ An index price (TCGLow, Cardmarket trends and the like) is a one-entry list with
 
 **Ids that group printings no longer overwrite.** With `id=tcg`, `id=mkm` or `id=name`, one id can cover several printings. Version 1 kept only the last printing's price for each finish; version 2 keeps the best price and sums the quantities of all of them.
 
+**`id=mkm` reads Cardmarket's own catalog.** Version 1 keys a card by the Cardmarket id our card database holds, which is missing for most cards outside Magic. Version 2 keys it by the product Cardmarket prices it under, and falls back to the database's id only where Cardmarket does not price it. Expect many more Pokemon and other non-Magic cards under `id=mkm`, and a few Magic cards under a different id than version 1 gives them.
+
 **A game's own finishes have their own keys.** Version 1 only has `regular`, `foil` and `etched`, so other games' finishes, such as `holofoil`, `reverseholofoil` or `coldfoil`, were filed under `foil` or `regular`. Version 2 keys them by their own name, so iterate over the finishes a card has rather than looking up `"foil"` alone.
 
 **`qty` and `available` are different counts.** `qty` is the copies a store's own listings at that grade hold. `available` is every copy of the grade on sale there at any price, where something counts it: TCGplayer's listed copies, TCGplayer Direct's own stock, and the copies some stores report beside their price. TCGplayer Direct's stock, which version 1 used to report as `qty`, is `available` in version 2. A store can carry one, both or neither.
