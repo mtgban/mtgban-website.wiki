@@ -72,7 +72,7 @@ Version 2 keys each card object by finish, then by store tag, and lists that sto
 
 * The finish is the one the card is sold in: `nonfoil`, `foil`, `etched`, a game's own such as `coldfoil` or `reverseholofoil`, or `sealed` for a sealed product.
 * Each entry has a `price` in FLOAT64: the store's best price in that condition, the lowest for retail and the highest offer for buylist.
-* `condition` is `NM`, `SP`, `MP`, `HP` or `PO`, and absent for an index price (such as TCGLow) and for sealed products.
+* `condition` is `NM` (Near Mint), `SP` (Slightly Played), `MP` (Moderately Played), `HP` (Heavily Played) or `PO` (Poor), and absent for an index price (such as TCGLow) and for sealed products. TCGplayer calls SP Lightly Played and PO Damaged; each store's own scale is read into these five.
 * `qty` (INT) is the copies the store's own listings in that condition hold, or on a buylist the copies the store buys.
 * `available` (INT) is every copy in that condition on sale at the store at any price, where it is counted: TCGplayer's listed copies and TCGplayer Direct's own stock, from a daily scrape, and the copies some stores report beside their price.
 * A missing `qty` or `available` means the store does not say, never zero; a missing `qty` on a buylist means no limit.
