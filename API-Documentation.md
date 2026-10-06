@@ -129,7 +129,7 @@ This is done by setting the `id` query parameters to one of the following option
 
 * = Note that these values separate foil and regular prices under two different ids.
 
-Version 2 takes every option below except `qty` and `conds`: its responses always carry every grade and every quantity a store reports.
+Version 2 takes every option below except `qty`, `conds` and `tag`: its responses always carry every grade and every quantity a store reports, and key prices by store tag, which its `stores.json` maps to each store's name.
 
 ### Quantities details
 
@@ -235,7 +235,38 @@ Example:
 
 ## Version 2
 
-Every endpoint above is also served under `/api/v2/` with the version 2 data format, such as https://www.mtgban.com/api/v2/retail/ZEN.json. Its CSV output is the same as version 1's.
+Every endpoint above is also served under `/api/v2/` with the version 2 data format, such as https://www.mtgban.com/api/v2/retail/ZEN.json. Its price CSV is the same as version 1's.
+
+Version 2's stores endpoint, https://www.mtgban.com/api/v2/stores.json, describes each store instead of listing tags:
+
+```json
+{
+  "sellers": [
+    { "shorthand": "CT", "name": "Card Trader", "country": "EU", "quantities": true, "updated": "STRING" },
+    { "shorthand": "TCGLow", "name": "TCG Low", "index": true, "updated": "STRING" }
+  ],
+  "vendors": [
+    { "shorthand": "CK", "name": "Card Kingdom", "quantities": true, "credit_multiplier": 1.3, "updated": "STRING" }
+  ]
+}
+```
+
+* `shorthand` is the store's key in price lists, and `name` its display name.
+* `index` marks a store whose prices index a market, which carry no `grade`; `quantities` a store whose prices carry `qty`.
+* `credit_multiplier` is what a vendor's store credit is worth against its cash price, 1.3 for 30% more; `updated` is when the store's prices were collected.
+* Only the stores you can read are listed, and `filter` narrows them as in version 1.
+
+Version 2 also adds https://www.mtgban.com/api/v2/finishes.json, the finish keys the game's prices use, commonest first:
+
+```json
+[
+  { "value": "nonfoil", "label": "Non-foil", "count": 0 },
+  { "value": "foil", "label": "Foil", "count": 0 },
+  { "value": "sealed", "label": "Sealed", "count": 0 }
+]
+```
+
+`count` is how many cards carry the finish, or products for `sealed`, and `filter` keeps singles or sealed. Both endpoints support CSV by replacing the extension.
 
 [Porting from v1 to v2](Porting-from-v1-to-v2) maps every version 1 field to its version 2 equivalent.
 
@@ -273,6 +304,8 @@ Each user is granted a maximum of 10 requests per second.
 
 * Version 2 under `/api/v2/`: prices by finish and by grade, with `qty` and `available`
 * Version 1 `qty` no longer carries TCGplayer Direct's stock; version 2 reports it as `available`
+* Version 2's `stores.json` describes each store, and `finishes.json` lists the finishes prices are keyed by
+* Version 2 takes no `tag`: prices are keyed by store tag
 
 ### 2025-08-25
 

@@ -4,7 +4,7 @@ Version 2 of the BAN Price API serves the same data as version 1, keyed differen
 
 ## URLs
 
-Only the prefix changes. Paths, set codes, card ids and query options stay the same.
+Only the prefix changes. Paths, set codes and card ids stay the same, and so do the query options but the three listed below.
 
 | | Version 1 | Version 2 |
 |---|---|---|
@@ -15,7 +15,7 @@ For example, `retail/ZEN.json?id=tcg` becomes `https://api.mtgban.com/v2/magic/m
 
 What stays the same:
 
-* `sets.json`, `stores.json`, every price endpoint, and the `id`, `vendor`, `finish`, `tag` and `filter` options.
+* `sets.json`, every price endpoint, and the `id`, `vendor`, `finish` and `filter` options.
 * CSV output: `.csv` under version 2 returns the version 1 CSV.
 * `error`, `meta.date` and `meta.base_url`, and the store redirect (`base_url` + store tag + card id).
 
@@ -23,6 +23,9 @@ What changes:
 
 * `meta.version` is `"2"`.
 * `qty` and `conds` are not options any more: version 2 always returns every grade and every quantity a store reports. Drop them from your requests.
+* `tag` is not an option any more: prices are always keyed by store tag (`CK`, `TCGLow`). If you used `tag=names`, look each tag's name up in `stores.json`.
+* `stores.json` returns objects instead of an array of tags: `{"sellers": [...], "vendors": [...]}`, each store with its `shorthand` (the key in price lists), `name`, `country`, and whether it is `sealed`, an `index` (its prices carry no grade) or carries `qty`, a vendor's `credit_multiplier`, and when its prices were `updated`. The tags are the `shorthand` fields.
+* `finishes.json` is new: the finish keys the game's prices use, each with a `label` and a `count`.
 * Search (`search/...`) has no version 2. Keep using version 1 for it.
 
 ## Response shape
