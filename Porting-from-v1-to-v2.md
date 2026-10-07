@@ -4,9 +4,14 @@ Version 2 of the BAN Price API serves the same data as version 1, keyed differen
 
 ## URLs
 
-Only the prefix changes: `https://www.mtgban.com/api/mtgban/...` becomes `https://www.mtgban.com/api/v2/...`, signed with the same `sig`. Paths, set codes and card ids stay the same, and so do the query options but the three listed below.
+Only the prefix changes. Paths, set codes and card ids stay the same, and so do the query options but the three listed below.
 
-For example, `https://www.mtgban.com/api/mtgban/retail/ZEN.json?id=tcg&sig=...` becomes `https://www.mtgban.com/api/v2/retail/ZEN.json?id=tcg&sig=...`.
+| | Version 1 | Version 2 |
+|---|---|---|
+| Gateway, with an API key | `https://api.mtgban.com/v1/{game}/...` | `https://api.mtgban.com/v2/{game}/...` |
+| Game site, with `sig` | `https://www.mtgban.com/api/mtgban/...` | `https://www.mtgban.com/api/v2/...` |
+
+For example, `retail/ZEN.json?id=tcg` becomes `https://api.mtgban.com/v2/magic/retail/ZEN.json?id=tcg`.
 
 What stays the same:
 

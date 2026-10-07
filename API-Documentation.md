@@ -1,6 +1,6 @@
 # BAN Price API
 
-An OpenAPI specification for each version is in the site guide: [OpenAPI Specification](https://www.mtgban.com/guide#api-openapi). This page covers the API on the game sites, with a `sig` signature.
+API keys and the gateway at `https://api.mtgban.com/` are documented in the site guide's [API tab](https://www.mtgban.com/guide#api-getting-started), with an OpenAPI specification for each version. This page covers the same API on the game sites directly, with a `sig` signature.
 
 There are two versions. Version 1 is under `/api/mtgban/` and version 2 under `/api/v2/`; they take the same endpoints and options except where noted below.
 
