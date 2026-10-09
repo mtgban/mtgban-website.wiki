@@ -74,7 +74,7 @@ Version 2 keys each card object by finish, then by store tag, and lists that sto
 * Each entry has a `price` in FLOAT64: the store's best price in that condition, the lowest for retail and the highest offer for buylist.
 * `condition` is `NM` (Near Mint), `SP` (Slightly Played), `MP` (Moderately Played), `HP` (Heavily Played) or `PO` (Poor), and absent for an index price (such as TCGLow) and for sealed products. TCGplayer calls SP Lightly Played and PO Damaged; each store's own scale is read into these five.
 * `qty` (INT) is the copies the store's own listings in that condition hold, or on a buylist the copies the store buys.
-* `available` (INT) is every copy in that condition on sale at the store at any price, where it is counted: TCGplayer's listed copies and TCGplayer Direct's own stock, from a daily scrape, and the copies some stores report beside their price.
+* `available` (INT) is every copy in that condition on sale at the store at any price, where it is counted.
 * A missing `qty` or `available` means the store does not say, never zero; a missing `qty` on a buylist means no limit.
 * With an id that groups several printings, such as `tcg` or `mkm`, a condition holds the best price and the summed quantities of all of them.
 
@@ -125,7 +125,7 @@ This is done by setting the `id` query parameters to one of the following option
 | `mtgjson`  | Use MTGJSON UUID          |
 | `mkm`      | Use Cardmarket ids        |
 | `ck`*      | Use Cardkingdom ids       |
-| `mtgban`*  | Use MTGBAN UUID           |
+| `ban`*     | Use MTGBAN UUID           |
 
 * = Note that these values separate foil and regular prices under two different ids.
 
@@ -305,7 +305,6 @@ Each user is granted a maximum of 10 requests per second.
 ### 2026-10-06
 
 * Version 2 under `/api/v2/`: prices by finish and by condition, with `qty` and `available`
-* Version 1 `qty` no longer carries TCGplayer Direct's stock; version 2 reports it as `available`
 * Version 2's `stores.json` describes each store, and `finishes.json` lists the finishes prices are keyed by
 * Version 2 takes no `tag`: prices are keyed by store tag
 
