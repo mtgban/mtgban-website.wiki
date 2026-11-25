@@ -85,7 +85,7 @@ The examples use `https://mtgban.com`, the Magic site; every game site serves th
 
 ### Edition snapshot
 
-Prices for a single edition. Set codes follow [Scryfall](https://scryfall.com/sets)'s, and the `sets` endpoint lists the ones a game supports. Request `retail`, `buylist`, or `singles` for both; `all` is the same as `singles`.
+Prices for a single edition. Set codes follow [Scryfall](https://scryfall.com/sets)'s, and the `sets` endpoint lists the ones a game supports. Request `retail`, `buylist`, or `singles` for both. `all` is an alias of `singles`.
 
 * https://mtgban.com/api/v2/retail/ZEN.json
 * https://mtgban.com/api/v2/buylist/10E.json
@@ -240,7 +240,7 @@ Each user is granted a maximum of 10 requests per second.
 
 * Version 2 graded cards under `/api/v2/graded` and `/api/v2/search/retail/graded/`, with each slab's grader, score, and label, for access levels with the `graded` mode
 * Graded cards are no longer in any other price endpoint or search, in either version, and version 1's `stores.json` no longer lists the stores that sell them
-* Version 2 `singles`, the same as `all`: retail and buylist prices in one call
+* Version 2 `singles`: retail and buylist prices in one call. `all` is now an alias of it
 * Version 2's `stores.json` marks the stores that sell them `graded`, takes `filter=graded`, and has a `Graded` column at the end of its CSV
 
 ### 2026-10-07
