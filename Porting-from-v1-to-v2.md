@@ -28,6 +28,7 @@ What changes:
 * `finishes.json` is new: the finish keys the game's prices use, each with a `label` and a `count`.
 * MTGBAN ids are `id=ban`, not `id=mtgban`. They are still the default, so a request that leaves `id` out needs no change; one that sends `id=mtgban` sends `id=ban` instead.
 * An `id` value version 2 does not know is an error, `mtgban` included. Version 1 answers it with MTGBAN ids, so a misspelt `id` that went unnoticed there now fails.
+* `singles` is new, the same as `all` under the name that goes with `sealed` and `graded`. `all` still works.
 * Graded cards are new: `graded.json`, `graded/{SET}.json`, `graded/{id}.json`, and `search/retail/graded/...`. Version 1 no longer prices them at all, so stores such as `CKGraded` and `ABUGraded` can only be read here. See [Graded cards](API-Documentation#graded-cards).
 * Search is under version 2 too, `search/...` with the version 2 response shape. Its cards are keyed by Scryfall id (MTGJSON UUID for sealed) unless `id` says otherwise, as in version 1.
 

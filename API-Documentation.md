@@ -85,11 +85,11 @@ The examples use `https://mtgban.com`, the Magic site; every game site serves th
 
 ### Edition snapshot
 
-Prices for a single edition. Set codes follow [Scryfall](https://scryfall.com/sets)'s, and the `sets` endpoint lists the ones a game supports. Request `retail`, `buylist`, or `all` for both.
+Prices for a single edition. Set codes follow [Scryfall](https://scryfall.com/sets)'s, and the `sets` endpoint lists the ones a game supports. Request `retail`, `buylist`, or `singles` for both; `all` is the same as `singles`.
 
 * https://mtgban.com/api/v2/retail/ZEN.json
 * https://mtgban.com/api/v2/buylist/10E.json
-* https://mtgban.com/api/v2/all/AER.json
+* https://mtgban.com/api/v2/singles/AER.json
 
 ### Sealed products
 
@@ -195,11 +195,11 @@ The finish keys the game's prices use, commonest first. `count` is how many card
 
 ### Full snapshot (deprecated)
 
-Every price your signature can read, for `retail`, `buylist`, or `all`:
+Every price your signature can read, for `retail`, `buylist`, or `singles`:
 
 * https://mtgban.com/api/v2/retail.json
 * https://mtgban.com/api/v2/buylist.json
-* https://mtgban.com/api/v2/all.json
+* https://mtgban.com/api/v2/singles.json
 
 Full snapshots are large, need a signature and only come as JSON. This endpoint is deprecated and should not be used; request editions or cards instead.
 
@@ -211,7 +211,7 @@ MTGBAN offers a free redirect to any store's page for a card: concatenate the re
 
 ## CSV output
 
-Replace `.json` with `.csv` to get a CSV instead, for every endpoint but `all`, the graded endpoints, and the full snapshots. The price CSV is the same as version 1's, one row per card and finish, and takes `tag=names` to name stores in full. It is meant to be read by people rather than parsed, and leaves out what a table cannot show.
+Replace `.json` with `.csv` to get a CSV instead, for every endpoint but `singles`, `all`, the graded endpoints, and the full snapshots. The price CSV is the same as version 1's, one row per card and finish, and takes `tag=names` to name stores in full. It is meant to be read by people rather than parsed, and leaves out what a table cannot show.
 
 ## Authentication
 
@@ -240,6 +240,7 @@ Each user is granted a maximum of 10 requests per second.
 
 * Version 2 graded cards under `/api/v2/graded` and `/api/v2/search/retail/graded/`, with each slab's grader, score, and label, for access levels with the `graded` mode
 * Graded cards are no longer in any other price endpoint or search, in either version, and version 1's `stores.json` no longer lists the stores that sell them
+* Version 2 `singles`, the same as `all`: retail and buylist prices in one call
 * Version 2's `stores.json` marks the stores that sell them `graded`, takes `filter=graded`, and has a `Graded` column at the end of its CSV
 
 ### 2026-10-07
