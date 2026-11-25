@@ -16,6 +16,7 @@ Prices are keyed by card id, then by finish, then by store tag, and each store l
 * `qty` (INT) is the copies the store's own listings in that condition hold, or on a buylist the copies the store buys.
 * `available` (INT) is every copy in that condition on sale at the store at any price, where it is counted.
 * A missing `qty` or `available` means the store does not say, never zero; a missing `qty` on a buylist means no limit.
+* A graded card's `condition` is its grade instead, and only the [graded endpoints](#graded-cards) price one.
 * With an id that groups several printings, such as `tcg` or `mkm`, a condition holds the best price and the summed quantities of all of them.
 
 A missing store, card or price is left out of the response rather than sent empty.
@@ -96,6 +97,32 @@ The same for sealed products, with retail and buylist prices in a single call.
 
 * https://mtgban.com/api/v2/sealed/ROE.json
 
+### Graded cards
+
+Prices for graded cards (slabs), which no other price endpoint includes: every one, one edition's, or one card's. They are retail prices, in JSON only.
+
+* https://mtgban.com/api/v2/graded.json
+* https://mtgban.com/api/v2/graded/LEA.json
+* https://mtgban.com/api/v2/graded/7da23b15-dfb8-4267-9b33-d7a4c035c434.json
+
+```json
+"STRING": {
+    "nonfoil": {
+        "CKGraded": [
+            { "condition": "PSA 9", "grader": "PSA", "score": 9, "price": 0.0, "qty": 0 },
+            { "condition": "CGC 10 Pristine", "grader": "CGC", "score": 10, "label": "Pristine", "price": 0.0, "qty": 0 },
+            { "condition": "Other slabs", "label": "SGC 9", "price": 0.0, "qty": 0 }
+        ]
+    }
+}
+```
+
+* `condition` is the slab's grade, by grader (`PSA`, `BGS`, `CGC`, then `TAG`) and best grade first. `Other slabs`, last, holds the ones with no grader to file them under.
+* `grader`, `score` (1 to 10, in half steps), and `label` are what the store says of the slab, each left out where it does not say. `label` is the rest of the grade, such as `Pristine` or `Black Label`, or the store's own wording for a slab that could not be read.
+* Each grade and label is an entry of its own, with the lowest price and the summed quantities of its copies. Several `Other slabs` entries differ by `label`.
+
+The stores endpoint marks the stores that sell them `graded`.
+
 ### Single card
 
 Prices for one card, every finish included. The card can be named by its MTGBAN id, MTGJSON UUID, Scryfall id or TCGplayer product id.
@@ -110,6 +137,10 @@ Prices for the cards a search finds, with the same query syntax as the site's se
 * https://mtgban.com/api/v2/search/lightning%20bolt%20s%3Alea.json
 
 Cards are keyed by Scryfall id, and sealed products by MTGJSON UUID, unless `id` asks for another. A store, condition or price filter in the query narrows the prices returned as well as the cards.
+
+For the graded cards a search finds, request `search/retail/graded/`:
+
+* https://mtgban.com/api/v2/search/retail/graded/black%20lotus.json
 
 ### The sets endpoint
 
@@ -132,6 +163,7 @@ Every set code with prices, to use in an edition snapshot. `filter=sealed` or `f
 ```json
 {
   "sellers": [
+    { "shorthand": "CKGraded", "name": "Card Kingdom Graded", "graded": true, "quantities": true, "updated": "STRING" },
     { "shorthand": "CT", "name": "Card Trader", "country": "EU", "quantities": true, "updated": "STRING" },
     { "shorthand": "TCGLow", "name": "TCG Low", "index": true, "updated": "STRING" }
   ],
@@ -142,9 +174,10 @@ Every set code with prices, to use in an edition snapshot. `filter=sealed` or `f
 ```
 
 * `shorthand` is the store's tag in price lists, and `name` its display name.
+* `sealed` marks a store of sealed products, and `graded` a store of graded cards, which only the graded endpoints price.
 * `index` marks a store whose prices index a market, which carry no `condition`; `quantities` a store whose prices carry `qty`.
 * `credit_multiplier` is what a vendor's store credit is worth against its cash price, 1.3 for 30% more; `updated` is when the store's prices were collected.
-* Only the stores you can read are listed. `filter=sealed` or `filter=singles` keeps only the stores with sealed or singles prices.
+* Only the stores you can read are listed. `filter=singles`, `filter=sealed`, or `filter=graded` keeps only the stores with that kind of prices.
 
 ### The finishes endpoint
 
@@ -178,11 +211,11 @@ MTGBAN offers a free redirect to any store's page for a card: concatenate the re
 
 ## CSV output
 
-Replace `.json` with `.csv` to get a CSV instead, for every endpoint but `all` and the full snapshots. The price CSV is the same as version 1's, one row per card and finish, and takes `tag=names` to name stores in full. It is meant to be read by people rather than parsed, and leaves out what a table cannot show.
+Replace `.json` with `.csv` to get a CSV instead, for every endpoint but `all`, the graded endpoints, and the full snapshots. The price CSV is the same as version 1's, one row per card and finish, and takes `tag=names` to name stores in full. It is meant to be read by people rather than parsed, and leaves out what a table cannot show.
 
 ## Authentication
 
-Requests carry the `sig` query parameter, which grants the stores and modes (`retail`, `buylist`, `sealed`) your access level includes. Without one, edition, sealed and single card requests answer with a few demo stores, a search answers with no prices, and full snapshots are refused.
+Requests carry the `sig` query parameter, which grants the stores and modes (`retail`, `buylist`, `sealed`, `graded`) your access level includes. Without one, edition, sealed, graded, and single card requests answer with a few demo stores, a search answers with no prices, and full snapshots are refused.
 
 ## Response codes
 
@@ -202,6 +235,12 @@ Each user is granted a maximum of 10 requests per second.
 
 
 ## Changelog
+
+### 2026-11-25
+
+* Version 2 graded cards under `/api/v2/graded` and `/api/v2/search/retail/graded/`, with each slab's grader, score, and label, for access levels with the `graded` mode
+* Graded cards are no longer in any other price endpoint or search, in either version, and version 1's `stores.json` no longer lists the stores that sell them
+* Version 2's `stores.json` marks the stores that sell them `graded`, takes `filter=graded`, and has a `Graded` column at the end of its CSV
 
 ### 2026-10-07
 

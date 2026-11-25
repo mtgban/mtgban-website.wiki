@@ -1,6 +1,6 @@
 # Porting from v1 to v2
 
-Version 2 of the BAN Price API serves the same data as version 1, keyed differently: by finish first, then by store, with every condition a store prices as an entry of its own. This page maps each version 1 field to its version 2 equivalent. [API Documentation](API-Documentation) describes both formats in full.
+Version 2 of the BAN Price API serves the same data as version 1, keyed differently: by finish first, then by store, with every condition a store prices as an entry of its own. It also prices graded cards, which version 1 does not. This page maps each version 1 field to its version 2 equivalent. [API Documentation](API-Documentation) describes both formats in full.
 
 ## URLs
 
@@ -28,6 +28,7 @@ What changes:
 * `finishes.json` is new: the finish keys the game's prices use, each with a `label` and a `count`.
 * MTGBAN ids are `id=ban`, not `id=mtgban`. They are still the default, so a request that leaves `id` out needs no change; one that sends `id=mtgban` sends `id=ban` instead.
 * An `id` value version 2 does not know is an error, `mtgban` included. Version 1 answers it with MTGBAN ids, so a misspelt `id` that went unnoticed there now fails.
+* Graded cards are new: `graded.json`, `graded/{SET}.json`, `graded/{id}.json`, and `search/retail/graded/...`. Version 1 no longer prices them at all, so stores such as `CKGraded` and `ABUGraded` can only be read here. See [Graded cards](API-Documentation#graded-cards).
 * Search is under version 2 too, `search/...` with the version 2 response shape. Its cards are keyed by Scryfall id (MTGJSON UUID for sealed) unless `id` says otherwise, as in version 1.
 
 ## Response shape
@@ -103,7 +104,7 @@ An index price (TCGLow, Cardmarket trends and the like) is a one-entry list with
 
 ## A version 1 view of a version 2 response
 
-If your code reads version 1 objects, this Python function rebuilds them from a version 2 section (`response["retail"]` or `response["buylist"]`), so you can switch the URL first and port the rest later. Finishes version 1 has no field for are left out, and `available` has no version 1 equivalent.
+If your code reads version 1 objects, this Python function rebuilds them from a version 2 section (`response["retail"]` or `response["buylist"]`), so you can switch the URL first and port the rest later. It is not for the graded endpoints, whose conditions are grades. Finishes version 1 has no field for are left out, and `available` has no version 1 equivalent.
 
 ```python
 V1_FIELDS = {"nonfoil": "regular", "foil": "foil", "etched": "etched", "sealed": "sealed"}
