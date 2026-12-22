@@ -215,7 +215,18 @@ Replace `.json` with `.csv` to get a CSV instead, for every endpoint but `single
 
 ## Authentication
 
-Requests carry the `sig` query parameter, which grants the stores and modes (`retail`, `buylist`, `sealed`, `graded`) your access level includes. Without one, edition, sealed, graded, and single card requests answer with a few demo stores, a search answers with no prices, and full snapshots are refused.
+Requests carry the `sig` query parameter, which grants the stores and modes (`retail`, `buylist`, `sealed`, `graded`) your access level includes.
+
+Without a signature, a few demo stores can be tried within a daily limit per address:
+
+| request | without a signature |
+|---------|---------------------|
+| One card, from `retail` or `buylist` | 5 a day |
+| One edition, from `retail`, `buylist`, or `sealed` | 3 a day |
+| `singles` and `all`, searches, and full snapshots, sealed and graded included | refused |
+| The `sets`, `stores`, and `finishes` lists | not counted |
+
+The day starts at midnight UTC. The [API plans page](https://mtgban.com/api-plans) has the ways to get full access.
 
 ## Response codes
 
@@ -223,7 +234,8 @@ Requests carry the `sig` query parameter, which grants the stores and modes (`re
 |------|-------------|--------|
 | 200  | Success | JSON or CSV is returned |
 | 301  | Moved permanently | Request was made over an insecure channel, use https |
-| 429  | Too many requests | Perform fewer requests at the same time |
+| 403  | Forbidden | The request needs a signature, or a plan that includes it |
+| 429  | Too many requests | Perform fewer requests at the same time, or without a signature wait for the next day |
 | 502  | Bad gateway | Server starting, try again later |
 | 503  | Service unavailable | Server loading, try again later |
 
@@ -235,6 +247,10 @@ Each user is granted a maximum of 10 requests per second.
 
 
 ## Changelog
+
+### 2026-12-22
+
+* Requests without a signature are limited to 5 cards and 3 editions a day per address; `singles`, `all`, searches, and the full sealed and graded snapshots now need one
 
 ### 2026-11-25
 
